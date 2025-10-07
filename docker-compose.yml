@@ -1,0 +1,86 @@
+version: "3.8" # Versão mais recente
+
+services:
+  # ------------------------------------
+  # Serviço 1: Banco de Dados MySQL
+  # ------------------------------------
+  mysql_db:
+    image: mysql
+    restart: unless-stopped # Boa prática
+
+    # CORREÇÃO CRÍTICA: MySQL usa porta 3306
+    ports:
+      - "3306:3306"
+
+    environment:
+      - MYSQL_USER=app_user
+      - MYSQL_PASSWORD=app_password
+      - MYSQL_DATABASE=ai_chatbot_db
+      - MYSQL_ROOT_PASSWORD=root_password
+
+    networks:
+      - prisma-network
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p$MYSQL_ROOT_PASSWORD",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ------------------------------------
+  # Serviço 2: Aplicação Fastify/Prisma
+  # A CHAVE 'server' DEVE ESTAR AQUI, ANINHADA ABAIXO DE 'services:'
+  # ------------------------------------
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "3333:3333"
+
+    # CORREÇÃO DE TYPO: Era 's tdin_open'
+    stdin_open: true
+    tty: true # Mantém o container ativo
+    restart: on-failure
+
+    depends_on:
+      mysql_db:
+        condition: service_healthy
+
+    env_file:
+      - .env
+
+    environment:
+      DATABASE_URL: mysql://app_user:app_password@mysql_db:3306/ai_chatbot_db
+
+      # Montagem de volume para sincronização instantânea de código
+    volumes:
+      # Sincroniza a pasta atual (host) para o container.
+      - .:/app
+      # Garante que os node_modules (compatíveis com Alpine) não sejam sobrescritos pelo volume
+      - /app/node_modules
+
+    # CORREÇÃO CRÍTICA: Sobrescreve o CMD de produção para usar o watcher (tsx watch)
+    # Certifique-se de que 'tsx' esteja instalado como devDependency no seu package.json.
+    command: pnpm exec tsx watch src/server.ts
+
+    networks:
+      - prisma-network
+
+# ------------------------------------
+# Redes (no nível superior)
+# ------------------------------------
+networks:
+  prisma-network:
+    name: prisma-network
