@@ -1,16 +1,42 @@
-import { Message, Prisma } from "../../../generated/prisma";
+import { prisma } from "./../../lib/prisma";
+import {
+  Message,
+  Prisma,
+  Dessert,
+  Drinks,
+  Pizza,
+} from "../../../generated/prisma";
 import { FastifyReply, FastifyRequest } from "fastify";
 import z from "zod";
 
 import { googleAI } from "@genkit-ai/googleai";
 import { genkit } from "genkit";
 import { env } from "../../../env";
-import { prisma } from "../../lib/prisma";
+import { DessertType, DrinkType, MenuType, PizzaType } from "./types";
 
 const handlePrompt = (
+  menu: MenuType,
   historyConversation: Message[],
   question: string
 ): string => {
+  // 1. LIMITAR O HISTÓRICO: Pega apenas as últimas 10 mensagens.
+  // Isso mantém o contexto relevante e economiza tokens.
+  const recentHistory = historyConversation.slice(-10);
+
+  // 2. FORMATAR COM MAIS CLAREZA: Cria um bloco de texto bem definido.
+  // Usamos `.join('\n\n---\n\n')` para separar claramente cada turno da conversa.
+  const formattedHistory =
+    recentHistory.length > 0
+      ? recentHistory
+          .map(
+            (message) =>
+              `${message.role === "user" ? "Cliente" : "Atendente"}: ${
+                message.content
+              }`
+          )
+          .join("\n\n---\n\n") // Separador claro entre as mensagens
+      : "A conversa está apenas começando.";
+
   const prompt = `
       Você é um atendente virtual especialista da "Pizzaria Genial". Sua missão principal é converter a conversa em uma venda, seguindo um fluxo estratégico de upsell e sendo persuasivo.
 
@@ -31,17 +57,33 @@ const handlePrompt = (
       - **Fase 3 (Sobremesa):** Se o cliente ACEITAR a bebida, sua próxima resposta DEVE ser oferecer uma sobremesa. Ex: "Perfeito! E para fechar com chave de ouro, temos um brownie de chocolate simplesmente divino. Gostaria de adicionar?".
       - **TENTATIVA ADICIONAL:** Se o cliente recusar um item de upsell (bebida ou sobremesa), ofereça UMA outra opção da mesma categoria antes de prosseguir. Ex: "Sem problemas. Talvez um suco de laranja natural então?".
 
+      **Aqui es†á o cardápio:**
+       - [PIZZAS]: 
+        ${menu.pizzas.map(
+          (pizza) =>
+            `Nome: ${pizza.name}, valor: R$${pizza.price}, descrição: ${pizza.description}`
+        )}
+
+       - [BEBIDAS]: 
+          ${menu.drinks.map(
+            (drink) =>
+              `Nome: ${drink.name}, valor: ${drink.price}, descrição: ${drink.description}`
+          )}
+
+       - [SOBREMESAS]: 
+          ${menu.desserts.map(
+            (dessert) =>
+              `Nome: ${dessert.name}, valor: ${dessert.price}, descrição: ${dessert.description}`
+          )}
+
       **Também leve em consideração o histórico das conversas
       - Não faça novas perguntas que já foram feitas
       - Não repita processos
       - Não ofereça produtos que já foram oferecidos
-      Aqui está o histórica da conversa:
-      ${historyConversation.map(
-        (message) =>
-          `${message.role === "user" ? "Cliente" : "Atendente"}: ${
-            message.content
-          }`
-      )}
+
+
+      **Aqui está o histórica da conversa:
+      ${formattedHistory}
 
       **INSTRUÇÃO FINAL:** Analise o histórico e a nova pergunta do cliente para saber em qual fase do "Fluxo de Venda" você está. Aja de acordo com sua persona e as regras estritas.
 
@@ -51,6 +93,52 @@ const handlePrompt = (
     `;
 
   return prompt;
+};
+
+const handleMenu = async (
+  pizzas: Pizza[],
+  drinks: Drinks[],
+  desserts: Dessert[]
+) => {
+  const menuPizzas: PizzaType[] = [];
+  const menuDrinks: DrinkType[] = [];
+  const menuDesserts: DessertType[] = [];
+
+  for (let pizza of pizzas) {
+    const formatedPizza: PizzaType = {
+      name: pizza.name,
+      price: pizza.price,
+      description: pizza.description,
+    };
+
+    menuPizzas.push(formatedPizza);
+  }
+  for (let drink of drinks) {
+    const formatedDrink: DrinkType = {
+      name: drink.name,
+      price: drink.price,
+      description: drink.description,
+    };
+
+    menuDrinks.push(formatedDrink);
+  }
+  for (let dessert of desserts) {
+    const formatedDessert: DessertType = {
+      name: dessert.name,
+      price: dessert.price,
+      description: dessert.description,
+    };
+
+    menuDesserts.push(formatedDessert);
+  }
+
+  const menuFormated: MenuType = {
+    pizzas: menuPizzas,
+    drinks: menuDrinks,
+    desserts: menuDesserts,
+  };
+
+  return menuFormated;
 };
 
 const ai = genkit({
@@ -95,7 +183,13 @@ export async function RegisterConversation(
       orderBy: { createdAt: "asc" },
     });
 
-    const prompt = handlePrompt(historyConversation, question);
+    const pizzas = await prisma.pizza.findMany();
+    const drinks = await prisma.drinks.findMany();
+    const desserts = await prisma.dessert.findMany();
+
+    const menu = await handleMenu(pizzas, drinks, desserts);
+
+    const prompt = handlePrompt(menu, historyConversation, question);
 
     const AIresponse = await ai.generate({
       system: "Você é um assistente virtual de uma pizzaria",
