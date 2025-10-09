@@ -1,6 +1,6 @@
 import { genkit } from "genkit";
 import { prisma } from "../../lib/prisma";
-import { handleMenu, handlePrompt } from "./handlers";
+import { handlePrompt } from "./handlers";
 import { RegisterServiceRequest, RegisterServiceResponse } from "./types";
 import googleAI from "@genkit-ai/googleai";
 import { env } from "../../../env";
@@ -28,13 +28,23 @@ export class RegisterMessageUseCase {
     const historyConversation =
       await this.messageRepository.findAllByConversationId(conversationId);
 
-    const pizzas = await prisma.pizza.findMany();
-    const drinks = await prisma.drinks.findMany();
-    const desserts = await prisma.dessert.findMany();
+    const pizzas = await prisma.pizza.findMany({
+      select: { name: true, price: true, description: true },
+    });
+    const drinks = await prisma.drinks.findMany({
+      select: { name: true, description: true, price: true },
+    });
+    const desserts = await prisma.dessert.findMany({
+      select: { name: true, price: true, description: true },
+    });
 
-    const menu = await handleMenu(pizzas, drinks, desserts);
+    const prompt = handlePrompt(
+      { pizzas, drinks, desserts },
+      historyConversation,
+      question
+    );
 
-    const prompt = handlePrompt(menu, historyConversation, question);
+    console.log(prompt);
 
     const AIresponse = await ai.generate({
       system: "Você é um assistente virtual de uma pizzaria",

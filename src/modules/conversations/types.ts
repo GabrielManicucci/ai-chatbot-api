@@ -1,4 +1,4 @@
-import { Message } from "../../../generated/prisma";
+import { Conversation, Message } from "../../../generated/prisma";
 
 export type conversationWithMessages = {
   id: string;
