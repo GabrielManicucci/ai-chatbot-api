@@ -25,8 +25,8 @@ export async function RegisterMessage(
   }
 
   try {
-    const registerConversationService = RegisterMessageFactory();
-    const messageHistory = await registerConversationService.execute({
+    const registerMessageUseCase = RegisterMessageFactory();
+    const messageHistory = await registerMessageUseCase.execute({
       question,
       role,
       conversationId: id,
