@@ -1,4 +1,10 @@
-import { Dessert, Drinks, Pizza } from "../../../generated/prisma";
+import {
+  Dessert,
+  Drinks,
+  Message,
+  Pizza,
+  Conversation,
+} from "../../../generated/prisma";
 
 export type DrinkType = Omit<Drinks, "id" | "updatedAt" | "createdAt">;
 
@@ -11,3 +17,14 @@ export type MenuType = {
   drinks: DrinkType[];
   desserts: DessertType[];
 };
+
+export interface RegisterServiceRequest {
+  question: string;
+  conversationId: string;
+  role: string;
+}
+
+export interface RegisterServiceResponse {
+  histoyConversation: Message[];
+  conversationId: string;
+}
