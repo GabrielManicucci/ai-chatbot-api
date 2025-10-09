@@ -1,10 +1,10 @@
 import fastify from "fastify";
-import { AllRoutes } from "./modules/routes";
+import { ConversationRoutes } from "./modules/messages/conversation.routes";
 import { ZodError } from "zod";
 
 export const app = fastify();
 
-app.register(AllRoutes);
+app.register(ConversationRoutes);
 
 app.setErrorHandler((error, _, reply) => {
   if (error instanceof ZodError) {

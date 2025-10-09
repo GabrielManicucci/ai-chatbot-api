@@ -1,4 +1,4 @@
-import { Message } from "../../../generated/prisma";
+import { Message, Prisma } from "../../../generated/prisma";
 import { FastifyReply, FastifyRequest } from "fastify";
 import z from "zod";
 
@@ -119,5 +119,35 @@ export async function RegisterConversation(
   } catch (error) {
     console.error(error);
     reply.status(500).send({ error });
+  }
+}
+
+export async function GetConversation(
+  request: FastifyRequest,
+  reply: FastifyReply
+) {
+  const paramsSchema = z.object({
+    id: z.string(),
+  });
+
+  const { id } = paramsSchema.parse(request.params);
+
+  try {
+    const conversationWithMessages =
+      await prisma.conversation.findUniqueOrThrow({
+        where: { id },
+        include: { messages: { orderBy: { createdAt: "asc" } } },
+      });
+
+    reply.status(200).send({ conversation: conversationWithMessages });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      reply.status(404).send({ message: "Conversa não encontrada", error });
+    }
+
+    reply.status(500).send(error);
   }
 }
