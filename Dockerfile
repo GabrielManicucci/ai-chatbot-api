@@ -15,5 +15,5 @@ RUN pnpm install
 
 COPY . .
 
-# CMD ["sh", "-c", "pnpm db:deploy && pnpm build && pnpm start:prod"]
-CMD ["sh", "-c", "pnpm dev"]
+CMD ["sh", "-c", "pnpm db:deploy && pnpm build && pnpm start:prod"]
+# CMD ["sh", "-c", "pnpm dev"]

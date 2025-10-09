@@ -1,20 +1,7 @@
-import { prisma } from "./../../lib/prisma";
-import {
-  Message,
-  Prisma,
-  Dessert,
-  Drinks,
-  Pizza,
-} from "../../../generated/prisma";
-import { FastifyReply, FastifyRequest } from "fastify";
-import z from "zod";
+import { Dessert, Drinks, Message, Pizza } from "../../../generated/prisma";
+import { DessertType, DrinkType, MenuType, PizzaType } from "../messages/types";
 
-import { googleAI } from "@genkit-ai/googleai";
-import { genkit } from "genkit";
-import { env } from "../../../env";
-import { DessertType, DrinkType, MenuType, PizzaType } from "./types";
-
-const handlePrompt = (
+export const handlePrompt = (
   menu: MenuType,
   historyConversation: Message[],
   question: string
@@ -95,7 +82,7 @@ const handlePrompt = (
   return prompt;
 };
 
-const handleMenu = async (
+export const handleMenu = async (
   pizzas: Pizza[],
   drinks: Drinks[],
   desserts: Dessert[]
@@ -140,108 +127,3 @@ const handleMenu = async (
 
   return menuFormated;
 };
-
-const ai = genkit({
-  plugins: [googleAI({ apiKey: env.GEMINI_API_KEY })],
-  model: googleAI.model("gemini-2.5-flash"),
-});
-
-export async function RegisterConversation(
-  request: FastifyRequest,
-  reply: FastifyReply
-) {
-  const messageBodySchema = z.object({
-    question: z.string().min(1),
-    conversationId: z.string().optional(),
-  });
-
-  const { question, conversationId } = messageBodySchema.parse(request.body);
-
-  if (!question) {
-    reply
-      .status(400)
-      .send({ error: "Deve se inicar uma conversa a partir de uma pergunta" });
-  }
-
-  try {
-    const conversation = await prisma.conversation.upsert({
-      where: { id: `${conversationId}` },
-      create: {},
-      update: {},
-    });
-
-    const userMessage = await prisma.message.create({
-      data: {
-        role: "user",
-        content: question,
-        conversationId: conversation?.id,
-      },
-    });
-
-    const historyConversation = await prisma.message.findMany({
-      where: { conversationId: conversation?.id },
-      orderBy: { createdAt: "asc" },
-    });
-
-    const pizzas = await prisma.pizza.findMany();
-    const drinks = await prisma.drinks.findMany();
-    const desserts = await prisma.dessert.findMany();
-
-    const menu = await handleMenu(pizzas, drinks, desserts);
-
-    const prompt = handlePrompt(menu, historyConversation, question);
-
-    const AIresponse = await ai.generate({
-      system: "Você é um assistente virtual de uma pizzaria",
-      prompt: prompt,
-    });
-
-    const modelMessage = await prisma.message.create({
-      data: {
-        role: "model",
-        content: AIresponse.text,
-        conversationId: conversation.id,
-      },
-    });
-
-    historyConversation.push(modelMessage);
-
-    reply.send({
-      conversation: historyConversation,
-      conversationId: conversation.id,
-    });
-  } catch (error) {
-    console.error(error);
-    reply.status(500).send({ error });
-  }
-}
-
-export async function GetConversation(
-  request: FastifyRequest,
-  reply: FastifyReply
-) {
-  const paramsSchema = z.object({
-    id: z.string(),
-  });
-
-  const { id } = paramsSchema.parse(request.params);
-
-  try {
-    const conversationWithMessages =
-      await prisma.conversation.findUniqueOrThrow({
-        where: { id },
-        include: { messages: { orderBy: { createdAt: "asc" } } },
-      });
-
-    reply.status(200).send({ conversation: conversationWithMessages });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      reply.status(404).send({ message: "Conversa não encontrada", error });
-    }
-
-    reply.status(500).send(error);
-  }
-}
