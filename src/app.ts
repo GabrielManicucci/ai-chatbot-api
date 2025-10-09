@@ -13,5 +13,5 @@ app.setErrorHandler((error, _, reply) => {
       .send({ message: "Validation Error", issues: error.format() });
   }
 
-  return reply.status(500).send({ message: "Internal server error." });
+  return reply.status(500).send({ error });
 });

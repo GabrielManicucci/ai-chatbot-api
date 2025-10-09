@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { MessagesController } from "./messages/controller";
+import { RegisterConversation } from "./messages/conversation.controller";
 
 export async function AllRoutes(app: FastifyInstance) {
-  app.post("/message", MessagesController);
+  app.post("/message", RegisterConversation);
 }
