@@ -4,9 +4,7 @@ WORKDIR /app
 RUN npm install -g pnpm
 
 COPY package.json pnpm-lock.yaml ./
-
 COPY prisma ./prisma
-
 RUN pnpm install --prod=false
 
 COPY . .
@@ -24,7 +22,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 
-RUN pnpm install --prod=true
+RUN pnpm install --prod=true --ignore-scripts
 
 EXPOSE 3333
 
