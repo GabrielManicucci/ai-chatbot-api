@@ -8,8 +8,8 @@
     "start:dev": "tsx watch src/server.ts",
     "build": "tsup src --out-dir build",
     "start:prod": "node build/server.js",
-    "db:deploy": "pnpx prisma migrate deploy && pnpx prisma generate",
-    "postinstall": "pnpx prisma generate",
+    "db:deploy": "prisma migrate deploy && prisma generate",
+    "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
