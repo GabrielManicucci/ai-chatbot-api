@@ -2,8 +2,14 @@ import fastify from "fastify";
 import { ConversationRoutes } from "./modules/conversations/conversation.routes";
 import { ZodError } from "zod";
 import { MessagesRoutes } from "./modules/messages/message.routes";
+import cors from "@fastify/cors";
 
 export const app = fastify();
+
+app.register(cors, {
+  origin: "*",
+  exposedHeaders: ["x-conversation-id"],
+});
 
 app.register(ConversationRoutes);
 app.register(MessagesRoutes);
