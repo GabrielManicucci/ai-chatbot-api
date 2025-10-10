@@ -28,4 +28,4 @@ RUN pnpm install --prod=true
 
 EXPOSE 3333
 
-CMD ["pnpm", "db:deploy && start:prod"]
+CMD ["pnpm", "start:prod"]
