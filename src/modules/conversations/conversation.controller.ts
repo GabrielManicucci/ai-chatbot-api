@@ -2,7 +2,7 @@ import { Prisma } from "../../../generated/prisma";
 import { FastifyReply, FastifyRequest } from "fastify";
 import z from "zod";
 
-import { CreateConversationFactory, GetConversationFactory } from "./factories";
+import { CreateConversationFactory, GetConversationFactory } from "./factory";
 
 export async function CreateConversation(
   request: FastifyRequest,
@@ -34,7 +34,7 @@ export async function GetConversation(
       conversationId: id,
     });
 
-    reply.status(200).send(conversation);
+    reply.status(201).send(conversation);
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
