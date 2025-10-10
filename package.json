@@ -9,7 +9,8 @@
     "build": "tsup src --out-dir build",
     "start:prod": "node build/server.js",
     "db:deploy": "pnpx prisma migrate deploy && pnpx prisma generate",
-    "postinstall": "pnpx prisma generate"
+    "postinstall": "pnpx prisma generate",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
