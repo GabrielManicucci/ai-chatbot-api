@@ -26,12 +26,12 @@ export async function RegisterMessage(
 
   try {
     const registerMessageUseCase = RegisterMessageFactory();
-    const messageHistory = await registerMessageUseCase.execute({
+    const newModelMessage = await registerMessageUseCase.execute({
       question,
       role,
       conversationId: id,
     });
-    reply.status(200).send(messageHistory);
+    reply.status(200).send(newModelMessage);
   } catch (error) {
     console.error(error);
     reply.status(500).send({ error });

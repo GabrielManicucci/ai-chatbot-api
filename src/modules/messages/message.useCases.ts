@@ -44,8 +44,6 @@ export class RegisterMessageUseCase {
       question
     );
 
-    console.log(prompt);
-
     const AIresponse = await ai.generate({
       system: "Você é um assistente virtual de uma pizzaria",
       prompt: prompt,
@@ -57,10 +55,8 @@ export class RegisterMessageUseCase {
       AIresponse.text
     );
 
-    historyConversation.push(modelMessage);
-
     return {
-      histoyConversation: historyConversation,
+      modelMessage: AIresponse.text,
       conversationId,
     };
   }

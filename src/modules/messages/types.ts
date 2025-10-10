@@ -25,6 +25,6 @@ export interface RegisterServiceRequest {
 }
 
 export interface RegisterServiceResponse {
-  histoyConversation: Message[];
+  modelMessage: string;
   conversationId: string;
 }
