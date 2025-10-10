@@ -1,19 +1,28 @@
-FROM node:slim
+FROM node:18-alpine AS builder
+WORKDIR /app
 
-RUN apt-get update -y \
-&& apt-get install -y openssl
-
-WORKDIR /usr/src/app
+RUN npm install -g pnpm
 
 COPY package.json pnpm-lock.yaml ./
-
-COPY prisma ./
-
-RUN corepack enable pnpm
-
-RUN pnpm install
+RUN pnpm install --prod=false
 
 COPY . .
 
-CMD ["sh", "-c", "pnpm db:deploy && pnpm build && pnpm start:prod"]
-# CMD ["sh", "-c", "pnpm dev"]
+RUN pnpm prisma generate
+RUN pnpm build
+
+FROM node:18-alpine
+WORKDIR /app
+
+RUN npm install -g pnpm
+
+COPY --from=builder /app/build ./build
+COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
+
+RUN pnpm install --prod=true
+
+EXPOSE 3333
+
+CMD ["pnpm", "start:prod"]
