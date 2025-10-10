@@ -31,7 +31,7 @@ export async function RegisterMessage(
       role,
       conversationId: id,
     });
-    reply.status(200).send(newModelMessage);
+    reply.status(201).send(newModelMessage);
   } catch (error) {
     console.error(error);
     reply.status(500).send({ error });
