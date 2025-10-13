@@ -1,17 +1,16 @@
-FROM node:18-alpine
+FROM node:lts-alpine3.17
+
 WORKDIR /app
 
 RUN npm install -g pnpm
 
 COPY package.json pnpm-lock.yaml ./
-COPY prisma ./prisma
-# Instala TODAS as dependências
-RUN pnpm install --prod=false
+
+RUN pnpm install 
 
 COPY . .
 
-# Roda o build
 RUN pnpm build
 
 EXPOSE 3333
-CMD ["pnpm", "start:prod"]
+CMD ["sh", "-c", "pnpm run db:deploy && pnpm run start:prod"]

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import "@dotenvx/dotenvx/config";
+import "dotenv/config";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["dev", "production", "test"]).default("dev"),

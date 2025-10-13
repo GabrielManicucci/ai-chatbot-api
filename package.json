@@ -9,7 +9,6 @@
     "build": "tsup src --out-dir build",
     "start:prod": "node build/server.js",
     "db:deploy": "prisma migrate deploy && prisma generate",
-    "postinstall": "prisma generate",
     "db:seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
@@ -24,10 +23,10 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@dotenvx/dotenvx": "^1.51.0",
     "@fastify/cors": "^11.1.0",
     "@genkit-ai/googleai": "^1.21.0",
     "@prisma/client": "6.17.0",
+    "dotenv": "^17.2.3",
     "fastify": "^5.6.1",
     "genkit": "^1.21.0",
     "zod": "^4.1.12"

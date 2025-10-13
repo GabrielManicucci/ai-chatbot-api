@@ -53,6 +53,11 @@ async function main() {
       description: "500ml, feito na hora com laranjas frescas.",
       price: 9.0,
     },
+    {
+      name: "Coca Loca 1L",
+      description: "1 litro, gelada e de vidro.",
+      price: 9.0,
+    },
   ];
 
   const dessertsToSeed = [
