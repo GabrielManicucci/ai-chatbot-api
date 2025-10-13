@@ -73,7 +73,7 @@ services:
 
     # CORREÇÃO CRÍTICA: Sobrescreve o CMD de produção para usar o watcher (tsx watch)
     # Certifique-se de que 'tsx' esteja instalado como devDependency no seu package.json.
-    command: pnpm exec tsx watch src/server.ts
+    command: sh -c "pnpm run db:deploy && pnpm exec tsx watch src/server.ts"
 
     networks:
       - prisma-network
