@@ -15,7 +15,7 @@
 - **Fastify:** Framework web focado em performance e baixo overhead.
 - **Prisma:** ORM para Node.js e TypeScript, utilizado para a comunicação com o banco de dados (PostgreSQL).
 - **Zod:** Biblioteca para validação de esquemas e tipos.
-- **Docker:** Utilizado para criar um ambiente de desenvolvimento com PostgreSQL.
+- **Docker:** Utilizado para criar um ambiente de desenvolvimento com MySQL.
 - **TSX:** Executa arquivos TypeScript diretamente sem a necessidade de compilação prévia em desenvolvimento.
   <br></br>
 
