@@ -14,4 +14,4 @@ COPY . .
 RUN pnpm build
 
 EXPOSE 3333
-CMD ["sh", "-c", "pnpm run db:deploy && pnpm run start:prod"]
+CMD ["sh", "-c", "pnpm run db:deploy && pnpm run db:seed && pnpm run start:prod"]
